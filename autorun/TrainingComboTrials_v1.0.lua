@@ -3660,7 +3660,8 @@ local function setup_hook(type_name, method_name, pre_func, post_func)
 end
 
 setup_hook("app.battle.bBattleFlow", "updateKO", nil, function(retval)
-    if trial_state.is_playing or trial_state.is_recording or (demo_state and demo_state.is_playing) then
+    if (trial_state.is_playing or trial_state.is_recording or (demo_state and demo_state.is_playing))
+        and RuntimeSafety.is_training_allowed() then
         -- Skip KO animation, but do not mark a trial as complete until the
         -- sequence validation has actually reached the final step.
         if trial_state.is_playing
@@ -3694,7 +3695,8 @@ setup_hook("app.battle.bBattleFlow", "updateKO", nil, function(retval)
 end)
 
 setup_hook("app.battle.bBattleFlow", "updateRoundResult", nil, function(retval)
-    if trial_state.is_playing or trial_state.is_recording or (demo_state and demo_state.is_playing) then
+    if (trial_state.is_playing or trial_state.is_recording or (demo_state and demo_state.is_playing))
+        and RuntimeSafety.is_training_allowed() then
         return sdk.to_ptr(2)
     end
     return retval
@@ -9985,6 +9987,7 @@ if bf_type then
     local method = bf_type:get_method("UpdateFrameMain")
     if method then
         sdk.hook(method, function(args)
+            if not RuntimeSafety.is_training_allowed() then return end
             tick_done_this_frame = false
             p_id_stack = {}
         end, function(retval) return retval end)

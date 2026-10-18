@@ -27,6 +27,19 @@ on 2026-10-09.
 | External tester storage | Retention not fully adjudicated | Historical packages under local `release/tester_packages` are not current source and must not be redistributed without provenance review. |
 | Training library capacity | Native eight recording slots; the 80-slot expansion is retired (tag `training-library-v1.1.18-native8`) | More than eight concurrently enabled recordings is unavailable. Banks or files with more than eight recordings stay read-only until restored to native eight. |
 
+## Ranked-match Performance
+
+A user reports stuttering with the latest MOD and normal performance after
+uninstalling. The cause is not reproduced or isolated. The 1.2.0 packaged
+REFramework binary matches the local build reporting commit
+`0a07faae46a6fc1c51cd1699a0cf99a3f9c2679f`; that source skips Lua frame,
+method-hook and application-entry bodies online. Do not attribute whole-match
+stutter to Lua polling from a standalone simulation alone. Native hook wrappers,
+the base renderer and plugin callbacks still require controlled real-game A/B
+measurement. Supplemental online-denial, input-hook and KO/result guards have
+offline regressions; they are not a verified fix for the tester report.
+See the [scoped audit](research/ONLINE_PERFORMANCE_AUDIT_2026-10-18.md).
+
 ## Training Library (Native Eight Slots)
 
 Runtime scope: the startup entry uses the read-only `NativeEightRuntime`. It

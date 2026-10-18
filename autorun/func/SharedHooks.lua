@@ -295,6 +295,13 @@ if cplayer_type then
         sdk.hook(method,
             function(args)
                 if not _sh_is_current_generation() then return end
+                p_id_stack_top = p_id_stack_top + 1
+                p_id_stack[p_id_stack_top] = -1
+                if not RuntimeSafety.can_inject_input() then
+                    _cached_addr[0], _cached_addr[1] = nil, nil
+                    _addr_refresh = 0
+                    return
+                end
                 local hook_addr = sdk.to_int64(args[2])
                 local p_id = -1
 
@@ -315,12 +322,9 @@ if cplayer_type then
                 if hook_addr == _cached_addr[0] then p_id = 0
                 elseif hook_addr == _cached_addr[1] then p_id = 1 end
 
-                p_id_stack_top = p_id_stack_top + 1
                 p_id_stack[p_id_stack_top] = p_id
-                if RuntimeSafety.can_inject_input() then
-                    for _, cb in ipairs(_G._shared_input_pre) do
-                        pcall(cb, p_id, args)
-                    end
+                for _, cb in ipairs(_G._shared_input_pre) do
+                    pcall(cb, p_id, args)
                 end
             end,
             function(retval)
@@ -328,6 +332,7 @@ if cplayer_type then
                 local p_id = p_id_stack[p_id_stack_top] or -1
                 p_id_stack[p_id_stack_top] = nil
                 if p_id_stack_top > 0 then p_id_stack_top = p_id_stack_top - 1 end
+                if p_id < 0 then return retval end
                 if RuntimeSafety.can_inject_input() then
                     for _, cb in ipairs(_G._shared_input_post) do
                         pcall(cb, p_id, retval)

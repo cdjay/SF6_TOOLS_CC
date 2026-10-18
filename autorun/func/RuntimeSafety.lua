@@ -24,6 +24,7 @@ local state = {
 }
 
 local native_context_cache = { frame = -1, value = false }
+local online_denial_frame = nil
 local TRAINING_MANAGER_ALLOW_METHODS = {
     "get_IsTrainingMode",
     "get_IsTraining",
@@ -96,15 +97,31 @@ local function read_network_game_mode()
 end
 
 local function refresh_online_battle_context()
-    local game_mode = read_network_game_mode()
-    local network_online = game_mode ~= nil and ONLINE_GAME_MODES[game_mode] == true
     local input_online = state.battle_input_type == BATTLE_INPUT_ONLINE
         or state.battle_input_type == BATTLE_INPUT_ONLINE_CPU
-    local online = network_online or input_online
+    if input_online then
+        if state.reason ~= "online_battle" then
+            state.allowed, state.input_allowed = false, false
+            state.in_online_battle = true
+            state.reason = "online_battle"
+            clear_runtime_flags()
+            publish()
+        end
+        return true
+    end
+    -- Cache denial only. Our network check can precede REFramework's online
+    -- stop; once stopped, the publisher frame freezes. Repeated transition
+    -- callbacks must stay denied without rescanning the network hierarchy.
+    -- Offline results stay fresh to catch a same-frame online transition.
+    if online_denial_frame == state.frame then return true end
+
+    local game_mode = read_network_game_mode()
+    local online = game_mode ~= nil and ONLINE_GAME_MODES[game_mode] == true
     local changed = game_mode ~= state.network_game_mode or online ~= state.in_online_battle
 
     state.network_game_mode = game_mode
     state.in_online_battle = online
+    online_denial_frame = online and state.frame or nil
     if online then
         native_context_cache.frame = -1
         native_context_cache.value = false
@@ -285,6 +302,7 @@ function M.set_battle_input_type(input_type)
     if value == nil then return false end
 
     state.battle_input_type = value
+    online_denial_frame = nil
     state.in_online_battle = value == BATTLE_INPUT_ONLINE or value == BATTLE_INPUT_ONLINE_CPU
     native_context_cache.frame = -1
     native_context_cache.value = false
@@ -334,10 +352,8 @@ function M.can_inject_input()
 end
 
 function M.is_training_allowed()
-    -- Do not cache this online check by state.frame. REFramework intentionally
-    -- stops normal Lua frame callbacks during online matches, so state.frame
-    -- freezes precisely when this safety gate matters most. D2D callbacks keep
-    -- polling the network battle rule and get one chance to clear their target.
+    -- A previously offline result always rechecks the network. An online
+    -- denial stays latched until a fresh frame or battle setup can revalidate.
     if refresh_online_battle_context() then return false end
     local s = _G.SF6CC_RuntimeSafety
     return s and s.allowed == true and s.reason == "training" and cached_native_training_context()

@@ -48,6 +48,8 @@ Start with this page instead of searching dated reports.
 
 ## Historical
 
+- [Ranked-match performance audit, 2026-10-18](research/ONLINE_PERFORMANCE_AUDIT_2026-10-18.md): packaged REFramework online-stop evidence, supplemental Lua call-budget regressions, native-plugin risks and the still-required real-game A/B test.
+
 - [CFN replay stage checkpoint, 2026-09-21](research/CFN_REPLAY_STAGE_20260921.md): scoped implementation, configuration restoration, test evidence and remaining limits.
 - [Training library development history](training-library/DEVELOPMENT_HISTORY.md): per-round changes, deployments and acceptance up to the native-eight-slot switch.
 - [Training library 80-slot logs, 2026-09](archive/training-library/KNOWN_LIMITATIONS_LOG_2026-09.md) and [architecture notes](archive/training-library/ARCHITECTURE_LIBRARY_LOG_2026-09.md): verbatim logs of the retired expansion.

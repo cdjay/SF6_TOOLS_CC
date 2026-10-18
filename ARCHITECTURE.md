@@ -15,6 +15,23 @@ Status: `CURRENT`
 The resolver graph below is the approved target architecture. It is not a
 claim that production authority has already switched.
 
+## Online Runtime Boundary
+
+`func/RuntimeSafety` is the supplemental training/input gate. A known online
+battle-input type denies without native network reads. An online network-rule
+result latches denial for the current publisher frame; only a new frame or
+battle setup can revalidate. Offline results are never cached by this latch,
+so a same-frame online transition still disables training immediately.
+`SharedHooks` checks permission before resolving player addresses and retires
+its address cache while denied. ComboTrials KO/result replacement and Demo
+frame resets require verified offline training, not leftover trial flags.
+
+This does not bypass REFramework's own online stop. The packaged build also
+skips Lua method hooks and application-entry callbacks online; its native hook
+wrappers and plugin/render callbacks can remain installed. Lua call-count
+tests are transition-defense evidence, not ranked-match frame-time evidence.
+See [online capture limit](docs/research/LIVE_BATTLE_LUA_CAPTURE_LIMIT.md).
+
 ## Combo Recording Transition
 
 `ComboTrials/RecordingPolicy.lua` gates recording by scene. Training recording

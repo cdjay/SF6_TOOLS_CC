@@ -38,6 +38,14 @@ Other `tools/test_*` files remain the executable characterization, unit,
 contract, and simulation suite. Generator/editor tests stay beside their
 owners. Test discovery is defined by `tools/repository_test_audit.py`.
 
+Online boundary regressions are `tools/test_runtime_safety_online_budget.lua`,
+`tools/test_shared_hooks_online_budget.lua` and
+`tools/test_combo_online_hook_safety.lua`. They count native reads/address
+resolution, preserve nested hook pairing and offline recovery after player
+replacement, and reject KO/result modification from stale training flags.
+They intentionally exercise the Lua defense without REFramework's outer online
+stop; passing them is not evidence of ranked-match FPS, GPU time or latency.
+
 Test-infrastructure regressions also include
 `tools/test_corpus_determinism_audit.py`: tied failure rows need a complete
 identity sort key, GameProbe tests must reload against their own GameState
